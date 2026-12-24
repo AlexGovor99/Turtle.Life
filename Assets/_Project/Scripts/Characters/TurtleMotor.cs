@@ -17,6 +17,8 @@ namespace TurtleLife.Characters
         private void Awake()
         {
             controller = GetComponent<CharacterController>();
+            // Even short frames must advance the controller, especially in headless sessions.
+            controller.minMoveDistance = 0f;
             locomotion = GetComponent<TurtleLocomotion>();
             if (settings == null)
             {

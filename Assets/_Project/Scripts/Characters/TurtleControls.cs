@@ -20,6 +20,7 @@ namespace TurtleLife.Characters
         public InputAction ReleaseCursor { get; private set; }
         public InputAction CaptureCursor { get; private set; }
         public InputAction Settings { get; private set; }
+        public InputAction Interact { get; private set; }
         public bool PointerCaptureBlocked { get; set; }
         public bool IsRebinding => rebinding != null;
 
@@ -45,6 +46,7 @@ namespace TurtleLife.Characters
             ReleaseCursor = actions.FindAction("Turtle/ReleaseCursor", true);
             CaptureCursor = actions.FindAction("Turtle/CaptureCursor", true);
             Settings = actions.FindAction("Turtle/Settings", true);
+            Interact = actions.FindAction("Turtle/Interact", true);
         }
 
         private void OnEnable() => actions?.Enable();

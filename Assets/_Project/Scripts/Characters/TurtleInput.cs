@@ -19,15 +19,23 @@ namespace TurtleLife.Characters
             controls = GetComponent<TurtleControls>();
         }
 
-        private void Update()
+        public Vector3 Forward => view != null ? view.forward : Vector3.forward;
+
+        public TurtleCommand ReadCommand()
         {
             TurtleCommand command = default;
             if (controls.isActiveAndEnabled && !controls.IsRebinding && !controls.PointerCaptureBlocked && Cursor.lockState == CursorLockMode.Locked)
             {
                 command.Move = controls.Move.ReadValue<Vector2>();
                 command.Vertical = controls.Swim.ReadValue<float>();
+                command.Interact = controls.Interact.IsPressed();
             }
-            motor.Tick(command, view != null ? view.forward : Vector3.forward, Time.deltaTime);
+            return command;
+        }
+
+        private void Update()
+        {
+            motor.Tick(ReadCommand(), Forward, Time.deltaTime);
         }
 
     }

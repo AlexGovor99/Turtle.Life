@@ -1,5 +1,5 @@
 {
   "name": "TurtleLife.PlayModeTests",
-  "references": ["TurtleLife.Characters", "Unity.InputSystem"],
+  "references": ["TurtleLife.Characters", "Unity.InputSystem", "Unity.InputSystem.TestFramework"],
   "optionalUnityReferences": ["TestAssemblies"]
 }

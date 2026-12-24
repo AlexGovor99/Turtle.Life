@@ -37,7 +37,7 @@ namespace TurtleLife.Characters
         private void OnGUI()
         {
             if (turtle == null) return;
-            GUILayout.BeginArea(new Rect(16, 16, 440, settingsOpen ? 430 : 205), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(16, 16, 440, settingsOpen ? 490 : 205), GUI.skin.box);
             GUILayout.Label("TURTLE.LIFE | Character prototype");
             GUILayout.Label("WASD / Arrows: move | Mouse: look | Wheel: zoom");
             GUILayout.Label("Water: Space to ascend, Ctrl / C to descend");
@@ -58,6 +58,8 @@ namespace TurtleLife.Characters
                 Binding("Ascend", "Swim", controls.Swim, 2);
                 Binding("Descend", "Swim", controls.Swim, 1);
                 Binding("Return to shore", "Respawn", controls.Respawn, 0);
+                Binding("Interact", "Interact", controls.Interact, 0);
+                Binding("Interact (pad)", "Interact", controls.Interact, 1);
                 if (GUILayout.Button("Reset bindings")) controls.ResetBindings();
                 GUI.enabled = true;
             }

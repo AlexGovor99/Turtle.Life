@@ -3,6 +3,7 @@ using NUnit.Framework;
 using TurtleLife.Editor;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using UnityEngine.SceneManagement;
 
 namespace TurtleLife.Tests
 {
@@ -12,27 +13,29 @@ namespace TurtleLife.Tests
         public void MissingSceneDoesNotCausePrefabOverwrite()
         {
             const string prefab = "Assets/_Project/Prefabs/Turtle.prefab";
-            const string originalScene = CharacterDemoBuilder.ScenePath;
-            const string temporaryScene = "Assets/_Project/Scenes/CharacterDemoPreservationTest.unity";
-            Assert.That(File.Exists(temporaryScene), Is.False);
+            string temporaryScene = AssetDatabase.GenerateUniqueAssetPath(
+                "Assets/_Project/Scenes/CharacterDemoPreservationTest.unity");
             byte[] originalPrefab = File.ReadAllBytes(prefab);
-            var buildScenes = EditorBuildSettings.scenes;
-            // EditMode's runner starts in an untitled scene; generation requires a saved scene context.
-            EditorSceneManager.OpenScene(originalScene, OpenSceneMode.Single);
-            Assert.That(AssetDatabase.MoveAsset(originalScene, temporaryScene), Is.Empty);
+            var active = SceneManager.GetActiveScene();
+            bool emptyContext = string.IsNullOrEmpty(active.path);
+            if (emptyContext)
+            {
+                Assert.That(active.isDirty || SceneManager.sceneCount != 1, Is.False,
+                    "Save the untitled scene before running the builder test.");
+                EditorSceneManager.OpenScene(CharacterDemoBuilder.ScenePath, OpenSceneMode.Single);
+            }
+            var buildScenes = System.Array.ConvertAll(EditorBuildSettings.scenes, s => s.path);
             try
             {
-                CharacterDemoBuilder.Create();
-                Assert.That(File.Exists(originalScene), Is.True);
+                CharacterDemoBuilder.CreateScene(temporaryScene);
+                Assert.That(File.Exists(temporaryScene), Is.True);
+                Assert.That(System.Array.ConvertAll(EditorBuildSettings.scenes, s => s.path), Is.EqualTo(buildScenes));
                 Assert.That(File.ReadAllBytes(prefab), Is.EqualTo(originalPrefab), "Existing prefab must be reused verbatim.");
             }
             finally
             {
-                File.WriteAllBytes(prefab, originalPrefab);
-                AssetDatabase.DeleteAsset(originalScene);
-                Assert.That(AssetDatabase.MoveAsset(temporaryScene, originalScene), Is.Empty);
-                EditorBuildSettings.scenes = buildScenes;
-                AssetDatabase.Refresh();
+                AssetDatabase.DeleteAsset(temporaryScene);
+                if (emptyContext) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             }
         }
 

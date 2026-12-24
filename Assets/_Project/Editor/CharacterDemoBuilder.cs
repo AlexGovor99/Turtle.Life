@@ -6,6 +6,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("TurtleLife.EditModeTests")]
+
 namespace TurtleLife.Editor
 {
     // One-time setup of reviewable assets; nothing is generated at runtime.
@@ -15,10 +17,12 @@ namespace TurtleLife.Editor
         private const string Root = "Assets/_Project";
 
         [MenuItem("Turtle Life/Create Character Demo (if missing)")]
-        public static void Create()
+        public static void Create() => CreateScene(ScenePath);
+
+        internal static void CreateScene(string path)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
-            if (File.Exists(ScenePath)) return;
+            if (File.Exists(path)) return;
             foreach (string folder in new[] { "Scenes", "Prefabs", "Configs", "Art/Materials" })
                 Directory.CreateDirectory($"{Root}/{folder}");
             AssetDatabase.Refresh();
@@ -83,8 +87,13 @@ namespace TurtleLife.Editor
 
                 Box("Shore", new Vector3(0, -0.5f, -5), new Vector3(14, 1, 8), sand);
                 Box("PoolFloor", new Vector3(0, -2.5f, 4), new Vector3(14, 1, 10), sand);
-                GameObject ramp = Box("Ramp", new Vector3(0, -1f, 0.8f), new Vector3(5, 0.3f, 5.7f), sand);
-                ramp.transform.rotation = Quaternion.Euler(20, 0, 0);
+                // Anchor the upper face to the shore edge and bury the lower lip 2 cm into the floor.
+                const float slope = 20f;
+                float length = 2.02f / Mathf.Sin(slope * Mathf.Deg2Rad);
+                var tilt = Quaternion.Euler(slope, 0, 0);
+                var center = new Vector3(0, 0, -1) + tilt * new Vector3(0, -.15f, length / 2);
+                GameObject ramp = Box("Ramp", center, new Vector3(5, .3f, length), sand);
+                ramp.transform.rotation = tilt;
                 Box("LeftWall", new Vector3(-7, -0.25f, 0), new Vector3(0.4f, 4.5f, 18), stone);
                 Box("RightWall", new Vector3(7, -0.25f, 0), new Vector3(0.4f, 4.5f, 18), stone);
                 Box("BackWall", new Vector3(0, -0.25f, 9), new Vector3(14, 4.5f, 0.4f), stone);
@@ -123,10 +132,14 @@ namespace TurtleLife.Editor
                 light.transform.rotation = Quaternion.Euler(50, -30, 0);
                 RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
                 RenderSettings.ambientLight = new Color(0.55f, 0.65f, 0.7f);
-                EditorSceneManager.SaveScene(scene, ScenePath);
+                if (!EditorSceneManager.SaveScene(scene, path))
+                    throw new IOException($"Could not save {path}");
+                if (path != ScenePath) return;
                 var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-                scenes.RemoveAll(s => s.path == ScenePath);
-                scenes.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
+                int index = scenes.FindIndex(s => s.path == path);
+                var entry = new EditorBuildSettingsScene(path, true);
+                if (index < 0) scenes.Add(entry);
+                else scenes[index] = entry;
                 EditorBuildSettings.scenes = scenes.ToArray();
                 AssetDatabase.SaveAssets();
                 Debug.Log($"Character prototype ready: {ScenePath}");

@@ -9,6 +9,32 @@ using UnityEngine.TestTools;
 
 namespace TurtleLife.Tests
 {
+    public sealed class GamepadTests : InputTestFixture
+    {
+        [UnityTest]
+        public IEnumerator GamepadActionsProvideMovementAndSwimming()
+        {
+            yield return SceneManager.LoadSceneAsync("CharacterDemo");
+            var gamepad = InputSystem.AddDevice<Gamepad>();
+            var input = Object.FindAnyObjectByType<TurtleControls>();
+            Assert.IsNotNull(input);
+            InputSystem.QueueStateEvent(gamepad, new GamepadState
+            {
+                leftStick = Vector2.up,
+                buttons = (1u << (int)GamepadButton.RightShoulder) | (1u << (int)GamepadButton.West)
+            });
+            InputSystem.Update();
+            Assert.That(input.Move.ReadValue<Vector2>().y, Is.GreaterThan(0.9f));
+            Assert.That(input.Swim.ReadValue<float>(), Is.GreaterThan(0.9f));
+            Assert.IsTrue(input.Interact.IsPressed());
+            InputSystem.QueueStateEvent(gamepad, new GamepadState());
+            InputSystem.Update();
+            Assert.That(input.Move.ReadValue<Vector2>(), Is.EqualTo(Vector2.zero));
+            Assert.That(input.Swim.ReadValue<float>(), Is.Zero);
+            Assert.IsFalse(input.Interact.IsPressed());
+        }
+    }
+
     public sealed class CharacterTests
     {
         private TurtleMotor motor;
@@ -39,6 +65,19 @@ namespace TurtleLife.Tests
             motor = null;
             controls = null;
             yield return null;
+        }
+
+        [Test]
+        public void RampMeetsShoreAndFloorWithoutRaisedEdges()
+        {
+            var ramp = GameObject.Find("Ramp").GetComponent<BoxCollider>();
+            var shore = GameObject.Find("Shore").GetComponent<BoxCollider>().bounds;
+            var floor = GameObject.Find("PoolFloor").GetComponent<BoxCollider>().bounds;
+            var upper = ramp.transform.TransformPoint(new Vector3(0, .5f, -.5f));
+            var lower = ramp.transform.TransformPoint(new Vector3(0, .5f, .5f));
+            Assert.AreEqual(shore.max.y, upper.y, .001f);
+            Assert.AreEqual(shore.max.z, upper.z, .001f);
+            Assert.That(lower.y, Is.InRange(floor.max.y - .03f, floor.max.y));
         }
 
         [UnityTest]
@@ -122,24 +161,6 @@ namespace TurtleLife.Tests
             yield return null;
             yield return null;
             Assert.That(Vector3.Distance(motor.transform.position, checkpoint), Is.LessThan(0.01f));
-        }
-
-        [Test]
-        public void GamepadActionsProvideMovementAndSwimming()
-        {
-            var gamepad = InputSystem.AddDevice<Gamepad>();
-            try
-            {
-                InputSystem.QueueStateEvent(gamepad, new GamepadState
-                {
-                    leftStick = Vector2.up,
-                    buttons = 1u << (int)GamepadButton.RightShoulder
-                });
-                InputSystem.Update();
-                Assert.That(controls.Move.ReadValue<Vector2>().y, Is.GreaterThan(0.9f));
-                Assert.That(controls.Swim.ReadValue<float>(), Is.GreaterThan(0.9f));
-            }
-            finally { InputSystem.RemoveDevice(gamepad); }
         }
 
         [UnityTest]

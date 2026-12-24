@@ -78,6 +78,15 @@
           "initialStateCheck": false
         },
         {
+          "name": "Interact",
+          "type": "Button",
+          "id": "fd7b2c18-7867-45f4-82af-fac99fe22091",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": true
+        },
+        {
           "name": "Settings",
           "type": "Button",
           "id": "e2eeca91-921d-45f6-b1b5-a8ca48c1b679",
@@ -88,6 +97,18 @@
         }
       ],
       "bindings": [
+        {
+          "name": "",
+          "id": "37f29092-5a72-4561-a614-3c88a821d502",
+          "path": "<Keyboard>/e",
+          "action": "Interact"
+        },
+        {
+          "name": "",
+          "id": "96f4a416-d7e0-41d3-90e7-9200c6945779",
+          "path": "<Gamepad>/buttonWest",
+          "action": "Interact"
+        },
         {
           "name": "",
           "id": "0d6dedee-92aa-43eb-ba79-94562d15b714",

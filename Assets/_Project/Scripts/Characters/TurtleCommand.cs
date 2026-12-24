@@ -6,5 +6,6 @@ namespace TurtleLife.Characters
     {
         public Vector2 Move;
         public float Vertical;
+        public bool Interact;
     }
 }
